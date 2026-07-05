@@ -1,0 +1,9 @@
+# Empeche l'execution de tout script PHP dans ce dossier,
+# meme si un fichier malveillant y est deposE via un upload detourne.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+<FilesMatch "\.(php|phtml|php3|php4|php5|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
