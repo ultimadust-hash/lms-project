@@ -73,6 +73,26 @@ function get_json_input(): array
 }
 
 /**
+ * Convertit un lien YouTube ou Vimeo "classique" en URL embed utilisable
+ * dans un <iframe>. Retourne null si le lien n'est ni YouTube ni Vimeo
+ * (dans ce cas, on tentera de le lire comme un fichier video direct).
+ */
+function convert_to_embed_url(string $url): ?string
+{
+    // YouTube : watch?v=ID, youtu.be/ID, shorts/ID, deja en /embed/ID
+    if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/', $url, $m)) {
+        return 'https://www.youtube.com/embed/' . $m[1];
+    }
+
+    // Vimeo : vimeo.com/ID
+    if (preg_match('/vimeo\.com\/(?:video\/)?(\d+)/', $url, $m)) {
+        return 'https://player.vimeo.com/video/' . $m[1];
+    }
+
+    return null;
+}
+
+/**
  * Renvoie une reponse JSON et arrete l'execution (utilise dans /ajax).
  */
 function json_response(array $data, int $statusCode = 200): void

@@ -49,9 +49,19 @@ $evalStmt = $pdo->prepare('SELECT * FROM evaluations WHERE lecon_id = :lid');
 $evalStmt->execute(['lid' => $leconId]);
 $evaluation = $evalStmt->fetch();
 
-$fileUrl = $lecon['type_contenu'] === 'pdf'
-    ? UPLOAD_PDF_URL . $lecon['chemin_fichier']
-    : UPLOAD_VIDEO_URL . $lecon['chemin_fichier'];
+// Determiner l'URL du support selon la source (fichier uploade ou lien externe)
+$embedUrl = null; // utilise seulement pour les videos YouTube/Vimeo
+
+if ($lecon['source_type'] === 'lien') {
+    $fileUrl = $lecon['chemin_fichier']; // l'URL est stockee directement
+    if ($lecon['type_contenu'] === 'video') {
+        $embedUrl = convert_to_embed_url($fileUrl);
+    }
+} else {
+    $fileUrl = $lecon['type_contenu'] === 'pdf'
+        ? UPLOAD_PDF_URL . $lecon['chemin_fichier']
+        : UPLOAD_VIDEO_URL . $lecon['chemin_fichier'];
+}
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -68,8 +78,25 @@ require_once __DIR__ . '/../includes/header.php';
                 <?= $suivi['statut'] === 'termine' ? 'Lecon terminee' : "J'ai termine la lecture" ?>
             </button>
         </p>
+
+    <?php elseif ($embedUrl): ?>
+        <!-- Video YouTube / Vimeo : impossible de detecter automatiquement la fin de lecture,
+             on demande donc une confirmation manuelle comme pour un PDF. -->
+        <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+            <iframe src="<?= e($embedUrl) ?>" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+        <p style="margin-top:14px;">
+            <button id="btn-marquer-termine" class="btn btn-success" <?= $suivi['statut'] === 'termine' ? 'disabled' : '' ?>>
+                <?= $suivi['statut'] === 'termine' ? 'Lecon terminee' : "J'ai termine de regarder" ?>
+            </button>
+        </p>
+
     <?php else: ?>
-        <video id="video-player" width="100%" height="450" controls <?= $suivi['statut'] === 'termine' ? '' : '' ?>>
+        <!-- Video hebergee (upload) ou lien direct vers un fichier video : on detecte
+             automatiquement la fin de lecture. -->
+        <video id="video-player" width="100%" height="450" controls>
             <source src="<?= e($fileUrl) ?>" type="video/mp4">
             Votre navigateur ne supporte pas la lecture video.
         </video>
@@ -112,7 +139,7 @@ async function marquerTermine() {
     }
 }
 
-<?php if ($lecon['type_contenu'] === 'pdf'): ?>
+<?php if ($lecon['type_contenu'] === 'pdf' || $embedUrl): ?>
 document.getElementById('btn-marquer-termine')?.addEventListener('click', (e) => {
     e.target.disabled = true;
     e.target.textContent = 'Lecon terminee';

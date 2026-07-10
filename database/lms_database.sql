@@ -101,7 +101,8 @@ CREATE TABLE lecons (
     titre           VARCHAR(150) NOT NULL,
     description     TEXT,
     type_contenu    ENUM('pdf','video') NOT NULL,
-    chemin_fichier  VARCHAR(255) NOT NULL,      -- chemin vers le fichier uploade
+    source_type     ENUM('upload','lien') NOT NULL DEFAULT 'upload',
+    chemin_fichier  VARCHAR(500) NOT NULL,      -- nom du fichier uploade, OU url complete si source_type = 'lien'
     duree_video     INT UNSIGNED DEFAULT NULL,  -- en secondes, si type = video
     ordre           INT UNSIGNED NOT NULL DEFAULT 0,  -- position dans le cours
     date_creation   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
