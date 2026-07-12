@@ -61,6 +61,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
             </td>
             <td>
+                <a class="btn btn-sm" href="lecon_view.php?id=<?= (int) $lecon['id'] ?>" target="_blank">Voir</a>
                 <a class="btn btn-sm" href="lecon_edit.php?id=<?= (int) $lecon['id'] ?>">Modifier</a>
                 <a class="btn btn-sm" href="evaluation_edit.php?lecon_id=<?= (int) $lecon['id'] ?>">
                     <?= $lecon['evaluation_id'] ? "Modifier l'evaluation" : "Ajouter une evaluation" ?>

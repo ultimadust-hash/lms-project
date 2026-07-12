@@ -45,6 +45,7 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <div class="cell-actions" style="margin-top:14px;">
+        <a class="btn btn-sm" href="enseignant_activite.php?id=<?= (int) $ens['id'] ?>">Voir l'activite</a>
         <?php if ($ens['statut'] === 'en_attente'): ?>
             <button class="btn btn-success" data-action="valider">Valider la candidature</button>
             <button class="btn btn-danger" data-action="rejeter">Rejeter</button>

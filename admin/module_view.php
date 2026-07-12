@@ -46,6 +46,7 @@ require_once __DIR__ . '/../includes/header.php';
             <th>Enseignant</th>
             <th>Lecons</th>
             <th>Statut</th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -55,11 +56,12 @@ require_once __DIR__ . '/../includes/header.php';
             <td><?= e($cours['enseignant_prenom'] . ' ' . $cours['enseignant_nom']) ?></td>
             <td><?= (int) $cours['nb_lecons'] ?></td>
             <td><span class="badge badge-<?= e($cours['statut']) ?>"><?= e($cours['statut']) ?></span></td>
+            <td><a class="btn btn-sm" href="cours_lecons.php?cours_id=<?= (int) $cours['id'] ?>">Voir les lecons</a></td>
         </tr>
         <?php endforeach; ?>
 
         <?php if (empty($coursList)): ?>
-        <tr><td colspan="4">Aucun cours n'a encore ete ajoute a ce module.</td></tr>
+        <tr><td colspan="5">Aucun cours n'a encore ete ajoute a ce module.</td></tr>
         <?php endif; ?>
     </tbody>
 </table>
